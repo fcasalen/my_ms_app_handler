@@ -1,7 +1,7 @@
 ## my_ms_apps_handler
-![coverage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffcasalen%2Fmy_ms_apps_handler%2Frefs%2Fheads%2Fmain%2Fcoverage_state.json&query=%24.totals.percent_covered_display&suffix=%25&label=coverage
+![coverage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffcasalen%2Fmy_ms_app_handler%2Frefs%2Fheads%2Fmain%2Fcoverage_state.json&query=%24.totals.percent_covered_display&suffix=%25&label=coverage
 )
-![versions](https://img.shields.io/badge/python-3.11+-blue)
+![versions](https://img.shields.io/badge/python-3.12+-blue)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 Python package for handling Microsoft applications with automated browser interactions.
