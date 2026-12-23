@@ -1,0 +1,62 @@
+[build-system]
+requires = ["poetry-core>=2.0.0", "poetry-dynamic-versioning>=1.0.0,<2.0.0"]
+build-backend = "poetry_dynamic_versioning.backend"
+
+[project]
+name = "my_ms_apps_handler"
+description = "A wrapper for using Microsoft apps, handling authentication and API interactions"
+license = "LICENSE"
+readme = "README.md"
+keywords = ["microsoft", "apps", "authentication", "api", "requests"]
+authors = [
+    { "name" = "Fernando Casale Neto", "email" = "fcasalen@gmail.com" }
+]
+requires-python = ">=3.12, <4.0"
+dynamic = ["version", "dependencies"]
+
+[project.scripts]
+
+[project.urls]
+Homepage = "https://github.com/fcasalen/my_ms_apps_handler"
+Repository = "https://github.com/fcasalen/my_ms_apps_handler.git"
+Issues = "https://github.com/fcasalen/my_ms_apps_handler/issues"
+
+[tool.poetry]
+packages = [{include = "my_ms_app_handler", from = "src"}]
+version = "0.0.0"
+
+[tool.poetry-dynamic-versioning]
+enable = true
+vcs = "git"
+format = "{base}"
+
+[tool.poetry.dependencies]
+httpx = "^0.29.0"
+pydantic = "^2.14.4"
+write_config_path_to_project_root = { "git" = "https://github.com/fcasalen/write_config_path_to_project_root.git" }
+selenium-wire-2 = "^0.2.1"
+pyjwt = "^2.15.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.1.0"
+detect-secrets = "^1.5.0"
+pytest-cov = "^7.1.0"
+pre-commit = "^4.6.0"
+pytest-asyncio = "^1.5.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov --cov-report=term-missing"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["src"]
+
+[tool.coverage.json]
+pretty_print = true
+
+[tool.ruff.lint]
+select = ["I", "F", "E", "W", "C", "N"]
+
+[tool.ruff.format]
+docstring-code-format = true
