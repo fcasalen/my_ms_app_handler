@@ -6,9 +6,10 @@ def test_package_exports():
     expected_exports = [
         "APPHandlerAsync",
         "APPHandlerSync",
-        "APPConfig",
+        "Endpoint",
+        "Config",
         "BrowserType",
-        "get_app_config",
+        "get_config",
         "get_webdriver",
     ]
     assert my_ms_app_handler.__all__ == expected_exports

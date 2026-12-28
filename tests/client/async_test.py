@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from src.my_ms_app_handler.client._async import APPHandlerAsync
-from src.my_ms_app_handler.config import APPConfig
+from src.my_ms_app_handler.config import Config
 from src.my_ms_app_handler.token_store import TokenStore
 from src.my_ms_app_handler.webdriver import Firefox
 
@@ -13,11 +13,16 @@ from src.my_ms_app_handler.webdriver import Firefox
 @pytest.fixture
 def mock_inst() -> APPHandlerAsync:
     inst = APPHandlerAsync(
-        config=APPConfig(
+        config=Config(
             name="app-a",
             client_id="client-a",
             redirect_uri="https://example.com/callback-a",
             scope="scope-a",
+            endpoints={
+                "ms_login": {"method": "GET", "url": "https://example.com"},
+                "authorize": {"method": "GET", "url": "https://example.com/authorize"},
+                "token": {"method": "POST", "url": "https://example.com/token"},
+            },
         ),
         webdriver=create_autospec(Firefox, instance=True),
         client=create_autospec(httpx.AsyncClient, instance=True),

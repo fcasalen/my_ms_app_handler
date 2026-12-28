@@ -8,18 +8,22 @@ from src.my_ms_app_handler import utils
 from src.my_ms_app_handler.client import _async, sync
 from src.my_ms_app_handler.client._async import APPHandlerAsync
 from src.my_ms_app_handler.client.sync import APPHandlerSync
-from src.my_ms_app_handler.config import APPConfig
+from src.my_ms_app_handler.config import Config
 from src.my_ms_app_handler.token_store import TokenStore
 from src.my_ms_app_handler.webdriver import Firefox
 
 
-def app_config() -> dict[str, APPConfig]:
-    return APPConfig(
+def app_config() -> dict[str, Config]:
+    return Config(
         name="AppA",
         client_id="client-a",
         redirect_uri="https://example.com/callback-a",
         scope="scope-a",
-        base_url="https://example.com",
+        endpoints={
+            "ms_login": {"method": "GET", "url": "https://example.com"},
+            "authorize": {"method": "GET", "url": "https://example.com/authorize"},
+            "token": {"method": "POST", "url": "https://example.com/token"},
+        },
     )
 
 
@@ -60,7 +64,7 @@ class TestCommon:
         else:
             app_type = APPHandlerSync
         assert isinstance(inst, app_type)
-        assert isinstance(inst.config, APPConfig)
+        assert isinstance(inst.config, Config)
         assert isinstance(inst.client, httpx_client)
         assert isinstance(inst.webdriver, Firefox)
 
@@ -181,7 +185,7 @@ class TestCommon:
         )
         mocked_get_auth_uri.assert_called_once_with(
             params=expected_params,
-            authorize_url=inst.config.authorize_endpoint,
+            authorize_url=inst.config.endpoints["authorize"].url,
         )
         inst.webdriver.get.assert_called_once_with(expected_auth_uri)
         mocked_assess.assert_called_once_with(
@@ -257,23 +261,25 @@ class TestCommon:
                 ) as mocked_token_store,
             ):
                 if isinstance(inst, APPHandlerAsync):
-                    inst.client.post = AsyncMock(return_value=response)
+                    inst.client.request = AsyncMock(return_value=response)
                     token = asyncio.run(
                         inst._request_and_access_tokens(payload, raise_on_error=True)
                     )
-                    inst.client.post.assert_awaited_once_with(
-                        url="https://example.com/token",
+                    inst.client.request.assert_awaited_once_with(
+                        method=inst.config.endpoints["token"].method,
+                        url=inst.config.endpoints["token"].url,
                         params={"client-request-id": "uuid-123"},
                         data=payload,
                         headers={"Origin": inst.config.redirect_uri},
                     )
                 else:
-                    inst.client.post = Mock(return_value=response)
+                    inst.client.request = Mock(return_value=response)
                     token = inst._request_and_access_tokens(
                         payload, raise_on_error=True
                     )
-                    inst.client.post.assert_called_once_with(
-                        url="https://example.com/token",
+                    inst.client.request.assert_called_once_with(
+                        method=inst.config.endpoints["token"].method,
+                        url=inst.config.endpoints["token"].url,
                         params={"client-request-id": "uuid-123"},
                         data=payload,
                         headers={"Origin": inst.config.redirect_uri},
@@ -297,10 +303,10 @@ class TestCommon:
 
             with pytest.raises(Exception, match="Failed to obtain access token"):
                 if isinstance(inst, APPHandlerAsync):
-                    inst.client.post = AsyncMock(return_value=response)
+                    inst.client.request = AsyncMock(return_value=response)
                     asyncio.run(inst._request_and_access_tokens({"p": "v"}, True))
                 else:
-                    inst.client.post = Mock(return_value=response)
+                    inst.client.request = Mock(return_value=response)
                     inst._request_and_access_tokens({"p": "v"}, True)
 
         def test_retries_when_access_token_missing_and_raise_on_error_false(
@@ -312,14 +318,14 @@ class TestCommon:
             response = Mock(spec=["json"])
             response.json.return_value = {"refresh_token": "refresh-ok"}
             if isinstance(inst, APPHandlerAsync):
-                inst.client.post = AsyncMock(return_value=response)
+                inst.client.request = AsyncMock(return_value=response)
                 inst._retrieve_tokens_first = AsyncMock(return_value=None)
 
                 asyncio.run(inst._request_and_access_tokens({"p": "v"}, False))
 
                 inst._retrieve_tokens_first.assert_awaited_once()
             else:
-                inst.client.post = Mock(return_value=response)
+                inst.client.request = Mock(return_value=response)
                 inst._retrieve_tokens_first = Mock(return_value=None)
 
                 inst._request_and_access_tokens({"p": "v"}, False)
@@ -336,10 +342,10 @@ class TestCommon:
             inst = mock_inst(my_ms_app_handler, httpx_client)
             with pytest.raises(Exception, match="Failed to obtain refresh token"):
                 if isinstance(inst, APPHandlerAsync):
-                    inst.client.post = AsyncMock(return_value=response)
+                    inst.client.request = AsyncMock(return_value=response)
                     asyncio.run(inst._request_and_access_tokens({"p": "v"}, True))
                 else:
-                    inst.client.post = Mock(return_value=response)
+                    inst.client.request = Mock(return_value=response)
                     inst._request_and_access_tokens({"p": "v"}, True)
 
         def test_retries_when_refresh_token_missing_and_raise_on_error_false(
@@ -351,14 +357,14 @@ class TestCommon:
             response = Mock(spec=["json"])
             response.json.return_value = {"access_token": "access-ok"}
             if isinstance(inst, APPHandlerAsync):
-                inst.client.post = AsyncMock(return_value=response)
+                inst.client.request = AsyncMock(return_value=response)
                 inst._retrieve_tokens_first = AsyncMock(return_value=None)
 
                 asyncio.run(inst._request_and_access_tokens({"p": "v"}, False))
 
                 inst._retrieve_tokens_first.assert_awaited_once()
             else:
-                inst.client.post = Mock(return_value=response)
+                inst.client.request = Mock(return_value=response)
                 inst._retrieve_tokens_first = Mock(return_value=None)
 
                 inst._request_and_access_tokens({"p": "v"}, False)

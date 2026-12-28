@@ -34,7 +34,6 @@ class APPHandlerAsync(APPHandlerBase):
         self,
         method: str,
         url: str,
-        params: dict = None,
         **kwargs,
     ) -> httpx.Response:
         """
@@ -46,7 +45,6 @@ class APPHandlerAsync(APPHandlerBase):
                 HTTP requests.
             method (str): The HTTP method to use (e.g., 'GET', 'POST').
             url (str): The URL to send the request to.
-            params (dict, optional): Query parameters to include in the request.
             **kwargs: Additional keyword arguments used by httpx to pass to the request
                 function.
 
@@ -58,9 +56,7 @@ class APPHandlerAsync(APPHandlerBase):
         kwargs = utils.adjust_kwargs_dicts(
             kwargs=kwargs, key="headers", value=auth_header
         )
-        return await self.client.request(
-            method=method, url=url, params=params, **kwargs
-        )
+        return await self.client.request(method=method, url=url, **kwargs)
 
     async def _get_token(self) -> str:
         """
@@ -93,7 +89,7 @@ class APPHandlerAsync(APPHandlerBase):
             client_id=self.config.client_id,
             redirect_uri=self.config.redirect_uri,
             scope=self.config.scope,
-            authorize_endpoint=self.config.authorize_endpoint,
+            authorize_endpoint=self.config.endpoints["authorize"].url,
             webdriver=self.webdriver,
         )
         return await self._request_and_access_tokens(
@@ -136,8 +132,9 @@ class APPHandlerAsync(APPHandlerBase):
         Returns:
             str: The obtained access token.
         """
-        r = await self.client.post(
-            url=self.config.token_endpoint,
+        r = await self.client.request(
+            method=self.config.endpoints["token"].method,
+            url=self.config.endpoints["token"].url,
             params={"client-request-id": utils.generate_random_uuid()},
             data=payload,
             headers={"Origin": self.config.redirect_uri},

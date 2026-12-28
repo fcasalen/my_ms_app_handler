@@ -1,16 +1,18 @@
 from .client._async import APPHandlerAsync
 from .client.sync import APPHandlerSync
 from .config import (
-    APPConfig,
-    get_app_config,
+    Config,
+    Endpoint,
+    get_config,
 )
 from .webdriver import BrowserType, get_webdriver
 
 __all__ = [
     "APPHandlerAsync",
     "APPHandlerSync",
-    "APPConfig",
+    "Endpoint",
+    "Config",
     "BrowserType",
-    "get_app_config",
+    "get_config",
     "get_webdriver",
 ]
