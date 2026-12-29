@@ -9,7 +9,6 @@ def test_package_exports():
         "Endpoint",
         "Config",
         "BrowserType",
-        "get_config",
         "get_webdriver",
     ]
     assert my_ms_app_handler.__all__ == expected_exports

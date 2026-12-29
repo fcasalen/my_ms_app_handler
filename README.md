@@ -17,12 +17,22 @@ pip install git+https://github.com/fcasalen/my_ms_apps_handler.git
 ## Usage Examples
 Sync usage example:
 ```python
-from my_ms_app_handler import APPHandlerSync, get_config, get_webdriver, BrowserType
+from my_ms_app_handler import APPHandlerSync, get_webdriver, BrowserType, Config, Endpoint
 
 import httpx
 
 client = httpx.Client()
-app_config = get_config("my_app") # Replace "my_app" with the name of your app configuration.
+app_config = Config(
+    name="my_app",
+    client_id="client-a",
+    redirect_uri="https://example.com/callback-a",
+    scope="scope-a",
+    endpoints={
+        "ms_login": Endpoint(method="GET", url="https://example.com"),
+        "authorize": Endpoint(method="GET", url="https://example.com/authorize"),
+        "token": Endpoint(method="POST", url="https://example.com/token"),
+    },
+) # Replace "my_app" with the name of your app configuration.
 webdriver = get_webdriver(browser_type=BrowserType.FIREFOX)
 
 app = APPHandlerSync(client=client, config=app_config, webdriver=webdriver)
@@ -36,22 +46,12 @@ webdriver.quit()
 If you want to pass the config directly:
 
 ```python
-from my_ms_app_handler import APPHandlerSync, Config, get_webdriver, BrowserType
-
+from my_ms_app_handler import APPHandlerSync, Config, Endpoint, get_webdriver, BrowserType
+from write_config_path_to_project_root import get_config #you need to have this utility to # fetch the app config from a json file instead of passing the config directly. Install it # in https://github.com/fcasalen/write_config_path_to_project_root
 import httpx
 
 client = httpx.Client()
-app_config = Config(
-    name="my_app",
-    client_id="client-a",
-    redirect_uri="https://example.com/callback-a",
-    scope="scope-a",
-    endpoints={
-        "ms_login": {"method": "GET", "url": "https://example.com"},
-        "authorize": {"method": "GET", "url": "https://example.com/authorize"},
-        "token": {"method": "POST", "url": "https://example.com/token"},
-    },
-)
+app_config = get_config("my_app") # Replace "my_app" with the name of your app configuration.
 webdriver = get_webdriver(browser_type=BrowserType.FIREFOX)
 
 app = APPHandlerSync(client=client, config=app_config, webdriver=webdriver)
@@ -65,6 +65,7 @@ webdriver.quit()
 Async usage example:
 ```python
 from my_ms_app_handler import APPHandlerAsync, get_config, get_webdriver, BrowserType
+from write_config_path_to_project_root import get_config
 
 import asyncio
 import httpx
@@ -93,27 +94,9 @@ asyncio.run(main())
 
 
 ## Notes
-If you haven't set up your app configuration yet, the `get_config` function will prompt you to indicate the file path to your configuration. It simply saves the path to the configuration file for future use. If you forgot which file you used, you can always check the saved path by calling get_config with the return_file_path=True argument.
-
 get_webdriver has argument headless which defaults to True. Set it to False if you want to see the browser window during automated interactions. Also, sometimes you will be required to interact with the browser manually, in which case headless mode should be disabled (usually if you config file doesn't indicate the base_url to your tenand and uses the common endpoint).
 
-You can pass additional endpoints to the app config by including them in the `endpoints` dictionary when creating the `Config` object. For example:
-
-```python
-app_config = Config(
-    name="my_app",
-    client_id="client-a",
-    redirect_uri="https://example.com/callback-a",
-    scope="scope-a",
-    endpoints={
-        "ms_login": {"method": "GET", "url": "https://example.com"},
-        "authorize": {"method": "GET", "url": "https://example.com/authorize"},
-        "token": {"method": "POST", "url": "https://example.com/token"},
-        "custom_endpoint": {"method": "GET", "url": "https://example.com/custom"},
-    },
-)
-```
-This allows you to define custom endpoints that your app may require, in addition to the standard OAuth 2.0 endpoints. Each endpoint accepts a desc key for providing a description of the endpoint's purpose and also additional keys as needed for your specific use case, like headers, query parameters, or request body content.
+You can pass additional endpoints to the app config by including them in the `endpoints` dictionary when creating the `Config` object. This allows you to define custom endpoints that your app may require, in addition to the standard OAuth 2.0 endpoints. Each endpoint accepts a desc key for providing a description of the endpoint's purpose and also additional keys as needed for your specific use case, like headers, query parameters, or request body content.
 
 The ms_login, authorize and token endpoints are mandatory. The authorize and token endpoints can be specified relative to the ms_login endpoint, which allows for more concise configuration when the base URL is the same.
 
@@ -124,9 +107,9 @@ app_config = Config(
     redirect_uri="https://example.com/callback-a",
     scope="scope-a",
     endpoints={
-        "ms_login": {"method": "GET", "url": "https://example.com"},
-        "authorize": {"method": "GET", "url": "authorize"},
-        "token": {"method": "POST", "url": "token"},
+        "ms_login": Endpoint(method="GET", url="https://example.com"),
+        "authorize": Endpoint(method="GET", url="authorize"),
+        "token": Endpoint(method="POST", url="token"),
     },
 )
 ```

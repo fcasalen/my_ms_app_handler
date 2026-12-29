@@ -33,7 +33,6 @@ format = "{base}"
 [tool.poetry.dependencies]
 httpx = "^0.29.0"
 pydantic = "^2.14.4"
-write_config_path_to_project_root = { "git" = "https://github.com/fcasalen/write_config_path_to_project_root.git" }
 selenium-wire-2 = "^0.2.1"
 pyjwt = "^2.15.1"
 
